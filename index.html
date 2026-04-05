@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fast Car Drive Game</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #333;
+        font-family: sans-serif;
+    }
+
+    .road {
+        width: 400px;
+        height: 100vh;
+        background: #555;
+        margin: auto;
+        position: relative;
+        border-left: 5px solid white;
+        border-right: 5px solid white;
+        overflow: hidden;
+    }
+
+    .line {
+        width: 10px;
+        height: 100px;
+        background: white;
+        position: absolute;
+        left: 195px;
+    }
+
+    .car {
+        width: 50px;
+        height: 80px;
+        position: absolute;
+        bottom: 20px;
+        border-radius: 10px;
+    }
+
+    #player {
+        background: red;
+        left: 175px;
+    }
+
+    .enemy {
+        background: blue;
+    }
+
+    .score {
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        font-size: 24px;
+    }
+</style>
+</head>
+<body>
+
+<div class="score">Score: 0</div>
+<div class="road" id="road">
+    <div class="car" id="player"></div>
+</div>
+
+<script>
+const road = document.getElementById("road");
+const player = document.getElementById("player");
+const scoreDisplay = document.querySelector(".score");
+
+let carX = 175;
+let speed = 5;
+let score = 0;
+
+// Move player car with arrow keys
+document.addEventListener("keydown", function(e) {
+    if (e.key === "ArrowLeft") carX -= 20;
+    if (e.key === "ArrowRight") carX += 20;
+
+    if (carX < 0) carX = 0;
+    if (carX > 350) carX = 350;
+
+    player.style.left = carX + "px";
+});
+
+// Create moving road lines
+function createLine() {
+    let line = document.createElement("div");
+    line.classList.add("line");
+    line.style.top = "-100px";
+    road.appendChild(line);
+
+    let move = setInterval(() => {
+        let top = parseInt(line.style.top);
+        line.style.top = (top + speed) + "px";
+
+        if (top > window.innerHeight) {
+            line.remove();
+            clearInterval(move);
+        }
+    }, 20);
+}
+
+// Generate road lines
+setInterval(createLine, 300);
+
+// Create enemy cars
+function createEnemy() {
+    let enemy = document.createElement("div");
+    enemy.classList.add("car", "enemy");
+    enemy.style.top = "-100px";
+    let lane = Math.floor(Math.random() * 8) * 50; // 8 positions in 400px road
+    if (lane > 350) lane = 350;
+    enemy.style.left = lane + "px";
+    road.appendChild(enemy);
+
+    let move = setInterval(() => {
+        let top = parseInt(enemy.style.top);
+        enemy.style.top = (top + speed) + "px";
+
+        // Collision detection
+        let playerRect = player.getBoundingClientRect();
+        let enemyRect = enemy.getBoundingClientRect();
+
+        if (!(playerRect.right < enemyRect.left ||
+              playerRect.left > enemyRect.right ||
+              playerRect.bottom < enemyRect.top ||
+              playerRect.top > enemyRect.bottom)) {
+            alert("Game Over! Score: " + score);
+            window.location.reload();
+        }
+
+        if (top > window.innerHeight) {
+            enemy.remove();
+            clearInterval(move);
+            score += 1;
+            scoreDisplay.textContent = "Score: " + score;
+        }
+    }, 20);
+}
+
+// Generate enemy cars continuously
+setInterval(createEnemy, 1000);
+
+</script>
+
+</body>
+</html>
